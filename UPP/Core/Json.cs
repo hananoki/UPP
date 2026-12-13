@@ -8,7 +8,7 @@ using System.Text;
 namespace UPP.Core
 {
 	/// <summary>
-	/// 設定ファイル用のJSON。書き出しはタブで字下げする(Tauri版と同じ形)。
+	/// 設定ファイル用のJSON。書き出しはタブで字下げする。
 	/// 読み取りはオブジェクトを Dictionary&lt;string, object&gt;、配列を List&lt;object&gt;、数値を double にする。
 	/// System.Web.Extensions(JavaScriptSerializer)はWPFのXAMLのコンパイルで System.Web が見つからず失敗するので使わない。
 	/// </summary>

@@ -41,7 +41,7 @@ namespace UPP
 		/* 想定外の例外で落ちると原因が分からないので、内容を見せて続ける。 */
 		void Application_DispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
 		{
-			MessageBox.Show(e.Exception.ToString(), "UE Support Tool - 想定外のエラー", MessageBoxButton.OK, MessageBoxImage.Error);
+			MessageBox.Show(e.Exception.ToString(), "UPP - 想定外のエラー", MessageBoxButton.OK, MessageBoxImage.Error);
 			e.Handled = true;
 		}
 	}

@@ -15,7 +15,7 @@ namespace UPP.Core
 		public DateTime? Modified;
 	}
 
-	/// <summary>プロジェクトエクスプローラに表示するフォルダの中身を読む(Tauri版の tree.rs と同じ動き)。</summary>
+	/// <summary>プロジェクトエクスプローラに表示するフォルダの中身を読む。</summary>
 	static class FileTree
 	{
 		/// <summary>

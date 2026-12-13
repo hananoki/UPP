@@ -52,7 +52,7 @@ namespace UPP.Core
 		public string IncludeDir;
 	}
 
-	/// <summary>エクスプローラの「新規作成」(Tauri版の newfile.rs と同じ動き)。</summary>
+	/// <summary>エクスプローラの「新規作成」。</summary>
 	static class NewFile
 	{
 		static readonly Encoding Utf8NoBom = new UTF8Encoding(false);

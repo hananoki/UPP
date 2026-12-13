@@ -4,7 +4,7 @@ using System.IO;
 
 namespace UPP.Core
 {
-	/// <summary>クリーンで削除するフォルダを探して消す(Tauri版の clean.rs と同じ対象)。</summary>
+	/// <summary>クリーンで削除するフォルダを探して消す。</summary>
 	static class CleanTargets
 	{
 		/// <summary>リンク先のフォルダを消さないよう、シンボリックリンクとジャンクションは対象外にする。</summary>

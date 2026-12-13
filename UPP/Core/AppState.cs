@@ -14,7 +14,7 @@ namespace UPP.Core
 	}
 
 	/// <summary>
-	/// プロジェクトに属さない、ツール自身の状態。%APPDATA%\dev.uesupporttool.desktop\state.json(Tauri版と同じ場所と形式)。
+	/// プロジェクトに属さない、ツール自身の状態。%APPDATA%\dev.uesupporttool.desktop\state.json。
 	/// 読めなければ既定値で続ける。失っても作業は止まらない。
 	/// </summary>
 	sealed class AppState

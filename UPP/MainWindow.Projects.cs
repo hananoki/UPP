@@ -61,7 +61,7 @@ namespace UPP
 
 			project = path;
 			buttons = loaded;
-			Title = $"{System.IO.Path.GetFileName(path)} - UE Support Tool";
+			Title = $"{System.IO.Path.GetFileName(path)} - UPP";
 			// 次回起動時に開けないだけなので、保存の失敗で操作は止めない。
 			appState.AddProject(path);
 			appState.LastProject = path;

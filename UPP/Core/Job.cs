@@ -55,7 +55,7 @@ namespace UPP.Core
 			{
 				throw new InvalidOperationException($"{label} を起動できません: {e.Message}", e);
 			}
-			// 入力は渡さない(Tauri版の Stdio::null と同じ)。
+			// 入力は渡さない。
 			try
 			{
 				process.StandardInput.Close();

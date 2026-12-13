@@ -3,7 +3,7 @@ using System.IO;
 
 namespace UPP.Core
 {
-	/// <summary>バイト列を行に分割する(Tauri版の lines.rs と同じ動き)。</summary>
+	/// <summary>バイト列を行に分割する。</summary>
 	sealed class LineSplitter
 	{
 		const int MaxLineBytes = 64 * 1024;

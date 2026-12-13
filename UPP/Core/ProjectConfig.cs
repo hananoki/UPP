@@ -108,7 +108,7 @@ namespace UPP.Core
 
 		static long lastId;
 
-		/// <summary>Tauri版と同じく "b" + ミリ秒。同じミリ秒に作っても重ならないようにする。</summary>
+		/// <summary>"b" + ミリ秒。同じミリ秒に作っても重ならないようにする。</summary>
 		public static string NewId()
 		{
 			var now = DateTimeOffset.Now.ToUnixTimeMilliseconds();
