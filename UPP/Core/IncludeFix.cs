@@ -184,11 +184,19 @@ namespace UPP.Core
 					}
 					// 移したファイルを指していたなら移動先へ。ほかのファイルを指していたなら、移したファイルに隠されていないかを見る。
 					var target = moved.TryGetValue(before, out var movedTarget) ? movedTarget : before;
-					if (string.Equals(resolver.Resolve(include, newDir, path, existsAfter, out _), target, StringComparison.OrdinalIgnoreCase))
+					// 移したファイルが関わる行(書いたファイルか指す先を移した)で、自分のフォルダからしか届かない書き方なら、
+					// 届いていてもインクルードパスからの書き方("Game/AAA.h" など)に直す。
+					var touched = wasMoved || moved.ContainsKey(before);
+					var stillResolves = string.Equals(resolver.Resolve(include, newDir, path, existsAfter, out var afterRoot), target, StringComparison.OrdinalIgnoreCase);
+					if (stillResolves && (!touched || afterRoot != null))
 					{
 						return match.Value;
 					}
 					var replacement = resolver.NewInclude(target, newDir, path, usedRoot, existsAfter);
+					if (stillResolves && (replacement == null || string.Equals(replacement, include, StringComparison.Ordinal)))
+					{
+						return match.Value;
+					}
 					if (replacement == null)
 					{
 						warnings.Add($"{Relative(plan.ProjectDir, path)}: \"{include}\" を直せませんでした({Relative(plan.ProjectDir, target)})。");
@@ -418,23 +426,23 @@ namespace UPP.Core
 			}
 
 			/// <summary>
-			/// target を dir から指す新しい #include の文字列。同じフォルダならファイル名だけ、
-			/// 次に前と同じインクルードパスから、ほかのインクルードパスから(短いものを先に)、最後に ../ を使った相対。
+			/// target を dir から指す新しい #include の文字列。前と同じインクルードパスから、ほかのインクルードパスから(短いものを先に)、
+			/// インクルードパスから書けなければ、同じフォルダならファイル名だけ、最後に ../ を使った相対。
 			/// 書いた文字列が target に解決されるものだけを使う。なければ null。
 			/// </summary>
 			public string NewInclude(string target, string dir, string file, string usedRoot, Func<string, bool> exists)
 			{
 				var candidates = new List<string>();
-				if (FileOperations.SameDir(Path.GetDirectoryName(target), dir))
-				{
-					candidates.Add(Path.GetFileName(target));
-				}
 				var rooted = SearchRoots(file)
 					.Where(root => FileOperations.IsSameOrInside(target, root) && !FileOperations.SameDir(target, root))
 					.Select(root => new { Root = root, Text = target.Substring(root.TrimEnd('\\').Length + 1) })
 					.ToList();
 				candidates.AddRange(rooted.Where(item => usedRoot != null && FileOperations.SameDir(item.Root, usedRoot)).Select(item => item.Text));
 				candidates.AddRange(rooted.Where(item => usedRoot == null || !FileOperations.SameDir(item.Root, usedRoot)).OrderBy(item => item.Text.Length).Select(item => item.Text));
+				if (FileOperations.SameDir(Path.GetDirectoryName(target), dir))
+				{
+					candidates.Add(Path.GetFileName(target));
+				}
 				var up = UpRelative(dir, target);
 				if (up != null)
 				{
