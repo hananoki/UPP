@@ -371,10 +371,16 @@
 								VirtualizingPanel.VirtualizationMode="Recycling"
 								VirtualizingPanel.ScrollUnit="Item"
 								ScrollViewer.ScrollChanged="LogList_ScrollChanged"
+								PreviewKeyDown="LogList_PreviewKeyDown"
 								Loaded="LogList_Loaded">
-								<ListBox.CommandBindings>
-									<CommandBinding Command="ApplicationCommands.Copy" Executed="LogCopy_Executed"/>
-								</ListBox.CommandBindings>
+								<ListBox.ContextMenu>
+									<ContextMenu Opened="LogListMenu_Opened">
+										<MenuItem x:Name="LogCopySelectedItem" Header="コピー" InputGestureText="Ctrl+C" ToolTip="選んだ行をコピー" Click="LogCopySelectedItem_Click"/>
+										<MenuItem Header="すべて選択" InputGestureText="Ctrl+A" Click="LogSelectAllItem_Click"/>
+										<Separator/>
+										<MenuItem Header="ログをコピー" ToolTip="表示中の全行をコピー" Click="CopyButton_Click"/>
+									</ContextMenu>
+								</ListBox.ContextMenu>
 								<ListBox.ItemTemplate>
 									<DataTemplate>
 										<StackPanel Orientation="Horizontal">

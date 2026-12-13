@@ -264,16 +264,55 @@ namespace UPP
 			CopyRows(view);
 		}
 
-		/// <summary>Ctrl+C は選んだ行だけをコピーする。並びは表示順。</summary>
-		void LogCopy_Executed(object sender, ExecutedRoutedEventArgs e)
+		/// <summary>選んだ行だけをコピーする。並びは表示順。選んでいなければ false。</summary>
+		bool CopySelectedRows()
 		{
 			var selected = new HashSet<LogRow>(LogList.SelectedItems.OfType<LogRow>());
 			if (selected.Count == 0)
 			{
-				return;
+				return false;
 			}
 			CopyRows(view.Where(selected.Contains).ToList());
-			e.Handled = true;
+			return true;
+		}
+
+		/// <summary>
+		/// Ctrl+C は選んだ行をコピー、Ctrl+A はすべて選択(ログビューアと同じ)。
+		/// コマンドの経路(ApplicationCommands.Copy)に頼らず、一覧のどこにフォーカスがあってもキーで直接受ける。
+		/// </summary>
+		void LogList_PreviewKeyDown(object sender, KeyEventArgs e)
+		{
+			if (Keyboard.Modifiers != ModifierKeys.Control)
+			{
+				return;
+			}
+			if (e.Key == Key.C)
+			{
+				CopySelectedRows();
+				e.Handled = true;
+			}
+			else if (e.Key == Key.A)
+			{
+				LogList.SelectAll();
+				e.Handled = true;
+			}
+		}
+
+		/* 一覧の右クリックメニュー。項目を右クリックすると、選んでいなかった項目はその1行が選ばれる(ListBox の既定)。 */
+
+		void LogListMenu_Opened(object sender, RoutedEventArgs e)
+		{
+			LogCopySelectedItem.IsEnabled = LogList.SelectedItems.Count > 0;
+		}
+
+		void LogCopySelectedItem_Click(object sender, RoutedEventArgs e)
+		{
+			CopySelectedRows();
+		}
+
+		void LogSelectAllItem_Click(object sender, RoutedEventArgs e)
+		{
+			LogList.SelectAll();
 		}
 
 		void IssuesButton_Click(object sender, RoutedEventArgs e)
