@@ -1,0 +1,499 @@
+<Window x:Class="UPP.MainWindow"
+	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:local="clr-namespace:UPP"
+	Title="UE Support Tool"
+	Width="900" Height="580" MinWidth="800" MinHeight="320"
+	Icon="icon.ico"
+	FontFamily="{StaticResource UiFont}" FontSize="12"
+	Background="{DynamicResource CanvasBrush}" Foreground="{DynamicResource TextBrush}"
+	UseLayoutRounding="True" TextOptions.TextFormattingMode="Display"
+	AllowDrop="True"
+	DragOver="Window_DragOver" Drop="Window_Drop"
+	Activated="Window_Activated" Closing="Window_Closing" StateChanged="Window_StateChanged">
+
+	<!-- 標準のタイトルバーは使わず、自前のタイトルバー(TitleBar)を出す。CaptionHeight は TitleBar の高さ(コードの CaptionHeight)と合わせる。 -->
+	<WindowChrome.WindowChrome>
+		<WindowChrome CaptionHeight="32" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/>
+	</WindowChrome.WindowChrome>
+
+	<!-- 最大化したときは画面の外にはみ出す分だけ Margin を付ける(Window_StateChanged)。
+		GlassFrameThickness は 0。0 以外にすると WPF が ClearType を切る(ClearTypeHint でも、背景の塗り直しでも戻らなかった)。
+		影と角丸は、コードで Windows 11 の角丸を指定して付ける(ApplyFrameLook)。 -->
+	<Grid x:Name="RootGrid" Background="{DynamicResource CanvasBrush}" RenderOptions.ClearTypeHint="Enabled">
+		<Grid.RowDefinitions>
+			<RowDefinition Height="Auto"/>
+			<RowDefinition Height="*"/>
+			<RowDefinition Height="Auto"/>
+		</Grid.RowDefinitions>
+
+		<!-- タイトルバー。アイコン(クリックでウィンドウのメニュー)、タイトル、最小化・最大化・閉じる。空いている所をドラッグでウィンドウを動かせる。 -->
+		<DockPanel x:Name="TitleBar" Grid.Row="0" Height="32" Background="{DynamicResource SubtleBrush}">
+			<StackPanel DockPanel.Dock="Right" Orientation="Horizontal" WindowChrome.IsHitTestVisibleInChrome="True">
+				<!-- ライトとダークの切り替え。記号と ToolTip は UpdateThemeButton で替える。 -->
+				<Button x:Name="ThemeButton" Style="{StaticResource CaptionButton}" FontSize="13" Content="&#xE708;" ToolTip="ダークモードにする" Click="ThemeButton_Click"/>
+				<Button Style="{StaticResource CaptionButton}" Content="&#xE921;" ToolTip="最小化" Click="CaptionMinimize_Click"/>
+				<Button x:Name="MaximizeButton" Style="{StaticResource CaptionButton}" Content="&#xE922;" ToolTip="最大化" Click="CaptionMaximize_Click"/>
+				<Button Style="{StaticResource CaptionCloseButton}" Content="&#xE8BB;" ToolTip="閉じる" Click="CaptionClose_Click"/>
+			</StackPanel>
+			<Image DockPanel.Dock="Left" Source="pack://application:,,,/icon.ico" Width="16" Height="16" Margin="12,0,8,0" VerticalAlignment="Center"
+				RenderOptions.BitmapScalingMode="HighQuality"
+				WindowChrome.IsHitTestVisibleInChrome="True"
+				MouseLeftButtonUp="CaptionIcon_MouseLeftButtonUp"/>
+			<TextBlock Text="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" IsHitTestVisible="False"/>
+		</DockPanel>
+
+		<!-- 機能タブ。見出しはドラッグで並べ替えられる。Uid がタブの識別名(state.json の tabOrder)。 -->
+		<TabControl x:Name="Tabs" Grid.Row="1"
+			SelectionChanged="Tabs_SelectionChanged"
+			PreviewMouseLeftButtonDown="Tabs_PreviewMouseLeftButtonDown"
+			PreviewMouseMove="Tabs_PreviewMouseMove"
+			PreviewMouseLeftButtonUp="Tabs_PreviewMouseLeftButtonUp"
+			LostMouseCapture="Tabs_LostMouseCapture">
+
+			<!-- プロジェクト一覧 -->
+			<TabItem x:Name="TabProjects" Uid="projects">
+				<TabItem.Header>
+					<StackPanel Orientation="Horizontal">
+						<Path Style="{StaticResource TabIconFill}" Data="{StaticResource IconList}"/>
+						<TextBlock Text="プロジェクト一覧"/>
+					</StackPanel>
+				</TabItem.Header>
+				<DockPanel>
+					<Border DockPanel.Dock="Top" Style="{StaticResource ToolbarBorder}">
+						<ScrollViewer Style="{StaticResource ToolbarScroll}" PreviewMouseWheel="Toolbar_PreviewMouseWheel">
+							<StackPanel Orientation="Horizontal">
+								<local:IconButton x:Name="AddProjectButton" Icon="{StaticResource IconAdd}" Content="Unrealプロジェクトを追加" Click="AddProjectButton_Click"/>
+								<local:IconButton x:Name="RemoveProjectButton" Icon="{StaticResource IconDelete}" Content="一覧から削除" IsEnabled="False" Click="RemoveProjectButton_Click"/>
+							</StackPanel>
+						</ScrollViewer>
+					</Border>
+					<Grid Margin="8">
+						<ListView x:Name="ProjectList" SelectionMode="Extended"
+							SelectionChanged="ProjectList_SelectionChanged"
+							MouseDoubleClick="ProjectList_MouseDoubleClick"
+							KeyDown="ProjectList_KeyDown">
+							<ListView.ItemContainerStyle>
+								<Style TargetType="ListViewItem" BasedOn="{StaticResource {x:Type ListViewItem}}">
+									<Setter Property="ToolTip" Value="{Binding ToolTip}"/>
+									<Style.Triggers>
+										<DataTrigger Binding="{Binding Exists}" Value="False">
+											<Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
+										</DataTrigger>
+									</Style.Triggers>
+								</Style>
+							</ListView.ItemContainerStyle>
+							<ListView.View>
+								<GridView>
+									<GridViewColumn Header="プロジェクトファイル" Width="820">
+										<GridViewColumn.CellTemplate>
+											<DataTemplate>
+												<StackPanel Orientation="Horizontal">
+													<Path Data="{StaticResource IconFile}" Width="16" Height="16" Stretch="None" Stroke="{DynamicResource MutedBrush}" StrokeThickness="1.1" Margin="0,0,6,0" VerticalAlignment="Center"/>
+													<TextBlock Text="{Binding Path}" VerticalAlignment="Center"/>
+												</StackPanel>
+											</DataTemplate>
+										</GridViewColumn.CellTemplate>
+									</GridViewColumn>
+								</GridView>
+							</ListView.View>
+						</ListView>
+						<TextBlock x:Name="ProjectsEmpty" Style="{StaticResource EmptyText}" Text="「Unrealプロジェクトを追加」を押すか、.uproject をここにドロップしてください。"/>
+					</Grid>
+				</DockPanel>
+			</TabItem>
+
+			<!-- プロジェクトエクスプローラ -->
+			<TabItem x:Name="TabExplorer" Uid="explorer">
+				<TabItem.Header>
+					<StackPanel Orientation="Horizontal">
+						<Path Style="{StaticResource TabIconStroke}" Data="{StaticResource IconFolder}"/>
+						<TextBlock Text="プロジェクトエクスプローラ"/>
+					</StackPanel>
+				</TabItem.Header>
+				<DockPanel>
+					<Border DockPanel.Dock="Top" Style="{StaticResource ToolbarBorder}">
+						<ScrollViewer Style="{StaticResource ToolbarScroll}" PreviewMouseWheel="Toolbar_PreviewMouseWheel">
+							<StackPanel Orientation="Horizontal">
+								<local:IconButton x:Name="OpenEditorButton" Icon="{StaticResource IconLaunch}" Content="Unreal Editor で開く" Click="OpenEditorButton_Click"/>
+								<Rectangle Style="{StaticResource ToolSeparator}"/>
+								<local:IconButton x:Name="OpenSolutionButton" Icon="{StaticResource IconCode}" Content="Visual Studio を開く" Click="OpenSolutionButton_Click"/>
+								<local:IconButton x:Name="GenerateButton" Icon="{StaticResource IconRefresh}" Content="VS プロジェクトを更新" ToolTip="Visual Studio プロジェクトを更新" Click="GenerateButton_Click"/>
+								<local:IconButton x:Name="CleanButton" Icon="{StaticResource IconBroom}" Content="クリーン" Click="CleanButton_Click"/>
+								<Rectangle Style="{StaticResource ToolSeparator}"/>
+								<local:IconButton x:Name="PromptButton" Icon="{StaticResource IconTerminal}" Content="コマンドプロンプト" Click="PromptButton_Click"/>
+								<local:IconButton x:Name="FolderButton" Icon="{StaticResource IconFolder}" Content="フォルダ" ShowChevron="True" Click="FolderButton_Click">
+									<local:IconButton.ContextMenu>
+										<!-- Tag がプロジェクトのフォルダからの相対パス -->
+										<ContextMenu>
+											<MenuItem Header="プロジェクトのフォルダ" Tag="" Click="FolderItem_Click"/>
+											<MenuItem Header="Source" Tag="Source" Click="FolderItem_Click"/>
+											<MenuItem Header="Content" Tag="Content" Click="FolderItem_Click"/>
+											<MenuItem Header="Config" Tag="Config" Click="FolderItem_Click"/>
+											<MenuItem Header="Plugins" Tag="Plugins" Click="FolderItem_Click"/>
+											<MenuItem Header="Saved" Tag="Saved" Click="FolderItem_Click"/>
+										</ContextMenu>
+									</local:IconButton.ContextMenu>
+								</local:IconButton>
+							</StackPanel>
+						</ScrollViewer>
+					</Border>
+					<!-- 左がツリー(.uproject、Source、Plugins、Config)、右が一覧。境目はドラッグで幅を変えられる。 -->
+					<Grid>
+						<Grid.ColumnDefinitions>
+							<ColumnDefinition x:Name="TreeColumn" Width="240" MinWidth="120"/>
+							<ColumnDefinition Width="Auto"/>
+							<ColumnDefinition Width="*" MinWidth="200"/>
+						</Grid.ColumnDefinitions>
+
+						<ListBox x:Name="FolderTree" Grid.Column="0"
+							FontFamily="{StaticResource ListFont}" FontSize="13"
+							BorderThickness="0" Background="{DynamicResource SubtleBrush}" Padding="0,4"
+							SelectionMode="Single"
+							ItemContainerStyle="{StaticResource TreeItemStyle}"
+							ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+							VirtualizingPanel.IsVirtualizing="True"
+							AllowDrop="True"
+							SelectionChanged="FolderTree_SelectionChanged"
+							PreviewKeyDown="FolderTree_PreviewKeyDown"
+							MouseDoubleClick="FolderTree_MouseDoubleClick"
+							PreviewMouseRightButtonDown="FolderTree_PreviewMouseRightButtonDown"
+							PreviewMouseRightButtonUp="FolderTree_PreviewMouseRightButtonUp"
+							DragEnter="FolderTree_DragOver" DragOver="FolderTree_DragOver"
+							DragLeave="Explorer_DragLeave" Drop="FolderTree_Drop">
+							<ListBox.ItemTemplate>
+								<DataTemplate>
+									<StackPanel Orientation="Horizontal" Margin="{Binding Indent}" ToolTip="{Binding ToolTip}">
+										<!-- 開閉ボタン。クリックしても行は選ばない。 -->
+										<Border Tag="Twisty" Width="16" Height="22" Background="Transparent" Visibility="{Binding TwistyVisibility}" MouseLeftButtonDown="TreeTwisty_MouseLeftButtonDown">
+											<Path Data="{StaticResource IconChevron}" Width="16" Height="16" Stretch="None" Stroke="{DynamicResource MutedBrush}" StrokeThickness="1.2" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5">
+												<Path.RenderTransform>
+													<RotateTransform Angle="{Binding TwistyAngle}"/>
+												</Path.RenderTransform>
+											</Path>
+										</Border>
+										<Image Source="{Binding Icon}" Width="16" Height="16" Margin="2,0,6,0" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
+										<TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+									</StackPanel>
+								</DataTemplate>
+							</ListBox.ItemTemplate>
+						</ListBox>
+
+						<GridSplitter x:Name="ExplorerSplitter" Grid.Column="1" Style="{StaticResource PaneSplitter}" DragCompleted="ExplorerSplitter_DragCompleted"/>
+
+						<DockPanel Grid.Column="2">
+							<Border DockPanel.Dock="Top" Style="{StaticResource ToolbarBorder}">
+								<DockPanel>
+									<StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+										<local:IconButton x:Name="NewButton" Icon="{StaticResource IconAdd}" Content="新規作成" ShowChevron="True" Click="NewButton_Click">
+											<local:IconButton.ContextMenu>
+												<ContextMenu Opened="NewMenu_Opened">
+													<MenuItem x:Name="NewFolderItem" Header="フォルダ" Click="NewFolderItem_Click"/>
+													<MenuItem x:Name="NewTextItem" Header="テキスト" Click="NewTextItem_Click"/>
+													<Separator/>
+													<MenuItem x:Name="NewClassItem" Header="C++クラス" IsEnabled="False" Click="NewClassItem_Click"/>
+													<MenuItem x:Name="NewClassNote" Header="モジュールのフォルダ(*.Build.cs のある場所とその中)で使えます" IsEnabled="False" FontSize="11"/>
+												</ContextMenu>
+											</local:IconButton.ContextMenu>
+										</local:IconButton>
+										<!-- 項目は未定 -->
+										<local:IconButton x:Name="ToolsButton" Icon="{StaticResource IconToolbox}" Content="ツール" ShowChevron="True" Click="ToolsButton_Click">
+											<local:IconButton.ContextMenu>
+												<ContextMenu>
+													<MenuItem Header="項目はまだありません" IsEnabled="False"/>
+												</ContextMenu>
+											</local:IconButton.ContextMenu>
+										</local:IconButton>
+									</StackPanel>
+									<TextBlock x:Name="FilePathText" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Margin="12,0,0,0" TextTrimming="CharacterEllipsis"/>
+								</DockPanel>
+							</Border>
+							<Grid>
+								<!-- 項目の右クリックはこのツールのメニュー、Shift+右クリックはシェルのメニュー(FileList_ContextMenuOpening)。空いている所はこの ContextMenu。 -->
+								<ListView x:Name="FileList" BorderThickness="0" SelectionMode="Extended"
+									FontFamily="{StaticResource ListFont}" FontSize="13"
+									VirtualizingPanel.IsVirtualizing="True"
+									AllowDrop="True"
+									SelectionChanged="FileList_SelectionChanged"
+									MouseDoubleClick="FileList_MouseDoubleClick"
+									PreviewKeyDown="FileList_PreviewKeyDown"
+									ContextMenuOpening="FileList_ContextMenuOpening"
+									PreviewMouseLeftButtonDown="FileList_PreviewMouseLeftButtonDown"
+									PreviewMouseMove="FileList_PreviewMouseMove"
+									PreviewMouseLeftButtonUp="FileList_PreviewMouseLeftButtonUp"
+									DragEnter="FileList_DragOver" DragOver="FileList_DragOver"
+									DragLeave="Explorer_DragLeave" Drop="FileList_Drop">
+									<ListView.ItemContainerStyle>
+										<Style TargetType="ListViewItem" BasedOn="{StaticResource {x:Type ListViewItem}}">
+											<Style.Triggers>
+												<DataTrigger Binding="{Binding IsDropTarget}" Value="True">
+													<Setter Property="Background" Value="{DynamicResource ToolActiveBrush}"/>
+												</DataTrigger>
+											</Style.Triggers>
+										</Style>
+									</ListView.ItemContainerStyle>
+									<ListView.ContextMenu>
+										<ContextMenu x:Name="FileBackgroundMenu" Opened="FileBackgroundMenu_Opened">
+											<MenuItem Header="新規作成">
+												<MenuItem Header="フォルダ" Click="NewFolderItem_Click"/>
+												<MenuItem Header="テキスト" Click="NewTextItem_Click"/>
+												<Separator/>
+												<MenuItem x:Name="BgNewClassItem" Header="C++クラス" IsEnabled="False" Click="NewClassItem_Click"/>
+											</MenuItem>
+											<Separator/>
+											<MenuItem x:Name="BgPasteItem" Header="貼り付け" InputGestureText="Ctrl+V" Click="PasteItem_Click"/>
+											<Separator/>
+											<MenuItem Header="最新の情報に更新" InputGestureText="F5" Click="RefreshItem_Click"/>
+											<MenuItem Header="エクスプローラーで開く" Click="OpenInExplorerItem_Click"/>
+											<MenuItem Header="プロパティ" Click="FolderPropertiesItem_Click"/>
+										</ContextMenu>
+									</ListView.ContextMenu>
+									<ListView.View>
+										<GridView>
+											<GridViewColumn Header="名前" Width="360">
+												<GridViewColumn.CellTemplate>
+													<DataTemplate>
+														<StackPanel Orientation="Horizontal">
+															<Image Source="{Binding Icon}" Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
+															<TextBlock Text="{Binding Name}" VerticalAlignment="Center" ToolTip="{Binding Name}"/>
+														</StackPanel>
+													</DataTemplate>
+												</GridViewColumn.CellTemplate>
+											</GridViewColumn>
+											<!-- 数字は Yu Gothic UI だと上下にがたつくので、Segoe UI の等幅の数字にする -->
+											<GridViewColumn Header="更新日時" Width="150">
+												<GridViewColumn.CellTemplate>
+													<DataTemplate>
+														<TextBlock Text="{Binding Modified}" FontFamily="{StaticResource NumberFont}" Typography.NumeralAlignment="Tabular" Foreground="{DynamicResource MutedBrush}"/>
+													</DataTemplate>
+												</GridViewColumn.CellTemplate>
+											</GridViewColumn>
+										</GridView>
+									</ListView.View>
+								</ListView>
+								<TextBlock x:Name="FilesEmpty" Style="{StaticResource EmptyText}" Visibility="Collapsed"/>
+							</Grid>
+						</DockPanel>
+					</Grid>
+				</DockPanel>
+			</TabItem>
+
+			<!-- 設定 -->
+			<TabItem x:Name="TabSettings" Uid="settings">
+				<TabItem.Header>
+					<StackPanel Orientation="Horizontal">
+						<Path Style="{StaticResource TabIconFill}" Data="{StaticResource IconGear}"/>
+						<TextBlock Text="設定"/>
+					</StackPanel>
+				</TabItem.Header>
+				<DockPanel>
+					<Border DockPanel.Dock="Top" Style="{StaticResource ToolbarBorder}">
+						<ScrollViewer Style="{StaticResource ToolbarScroll}" PreviewMouseWheel="Toolbar_PreviewMouseWheel">
+							<StackPanel Orientation="Horizontal">
+								<local:IconButton x:Name="AddButton" Icon="{StaticResource IconAdd}" Content="バッチを追加" Click="AddButton_Click"/>
+								<local:IconButton x:Name="AddCommandButton" Icon="{StaticResource IconTerminal}" Content="コマンドを追加" ToolTip="ツールに書いたコマンドを、バッチと同じくバッチ実行タブで実行する" Click="AddCommandButton_Click"/>
+								<local:IconButton x:Name="EditButton" Icon="{StaticResource IconEdit}" Content="編集" Click="EditButton_Click"/>
+								<local:IconButton x:Name="DeleteButton" Icon="{StaticResource IconDelete}" Content="削除" Click="DeleteButton_Click"/>
+								<Rectangle Style="{StaticResource ToolSeparator}"/>
+								<local:IconButton x:Name="MoveUpButton" Icon="{StaticResource IconUp}" Content="上へ" Click="MoveUpButton_Click"/>
+								<local:IconButton x:Name="MoveDownButton" Icon="{StaticResource IconDown}" Content="下へ" Click="MoveDownButton_Click"/>
+							</StackPanel>
+						</ScrollViewer>
+					</Border>
+					<Grid Margin="8">
+						<ListView x:Name="SettingsList" SelectionMode="Single"
+							SelectionChanged="SettingsList_SelectionChanged"
+							MouseDoubleClick="SettingsList_MouseDoubleClick">
+							<ListView.View>
+								<GridView>
+									<GridViewColumn Header="ボタン名" Width="150" DisplayMemberBinding="{Binding Label}"/>
+									<GridViewColumn Header="バッチ / コマンド" Width="280" DisplayMemberBinding="{Binding Target}"/>
+									<GridViewColumn Header="引数" Width="160" DisplayMemberBinding="{Binding Args}"/>
+									<GridViewColumn Header="作業フォルダ" Width="200" DisplayMemberBinding="{Binding Cwd}"/>
+								</GridView>
+							</ListView.View>
+						</ListView>
+						<TextBlock x:Name="SettingsEmpty" Style="{StaticResource EmptyText}"/>
+					</Grid>
+				</DockPanel>
+			</TabItem>
+
+			<!-- バッチ実行 -->
+			<TabItem x:Name="TabLog" Uid="log">
+				<TabItem.Header>
+					<StackPanel Orientation="Horizontal">
+						<Path Style="{StaticResource TabIconFill}" Data="{StaticResource IconBatch}"/>
+						<TextBlock Text="バッチ実行"/>
+					</StackPanel>
+				</TabItem.Header>
+				<DockPanel>
+					<Border DockPanel.Dock="Top" Style="{StaticResource ToolbarBorder}">
+						<DockPanel>
+							<!-- 絞り込み欄は右端に固定し、ボタンが多いときは左側だけ横に送る -->
+							<Grid DockPanel.Dock="Right" Width="200" Margin="8,0,0,0" VerticalAlignment="Center">
+								<TextBox x:Name="FilterBox" TextChanged="FilterBox_TextChanged" ToolTip="ログを絞り込み"/>
+								<TextBlock x:Name="FilterPlaceholder" Text="ログを絞り込み" Foreground="{DynamicResource DisabledBrush}" Margin="8,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+							</Grid>
+							<ScrollViewer Style="{StaticResource ToolbarScroll}" PreviewMouseWheel="Toolbar_PreviewMouseWheel">
+								<StackPanel Orientation="Horizontal">
+									<local:IconButton x:Name="StopButton" Icon="{StaticResource IconStop}" IconFilled="True" IconBrush="{DynamicResource ErrorBrush}" Content="停止" IsEnabled="False" Click="StopButton_Click"/>
+									<Rectangle Style="{StaticResource ToolSeparator}"/>
+									<local:IconButton x:Name="ClearButton" Icon="{StaticResource IconBroom}" Content="ログをクリア" Click="ClearButton_Click"/>
+									<CheckBox x:Name="ClearOnRunBox" Content="実行時にクリア" Margin="6,0,10,0" Focusable="False"
+										ToolTip="バッチやコマンドを実行するとき、先にログをクリアする"
+										Checked="ClearOnRunBox_Changed" Unchecked="ClearOnRunBox_Changed"/>
+									<local:IconButton x:Name="CopyButton" Icon="{StaticResource IconCopy}" Content="ログをコピー" Click="CopyButton_Click"/>
+									<local:IconButton x:Name="IssuesButton" Icon="{StaticResource IconAlert}" IconBrush="{DynamicResource WarningBrush}" Content="エラーと警告のみ" Click="IssuesButton_Click"/>
+								</StackPanel>
+							</ScrollViewer>
+						</DockPanel>
+					</Border>
+					<!-- 左がバッチとコマンドのボタン(1行に1つ)、右がログ。境目はドラッグで幅を変えられる。 -->
+					<Grid>
+						<Grid.ColumnDefinitions>
+							<ColumnDefinition x:Name="BatchPaneColumn" Width="200" MinWidth="120"/>
+							<ColumnDefinition Width="Auto"/>
+							<ColumnDefinition Width="*" MinWidth="200"/>
+						</Grid.ColumnDefinitions>
+						<ScrollViewer Grid.Column="0" Background="{DynamicResource SubtleBrush}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+							<StackPanel x:Name="BatchButtonsPanel" Orientation="Vertical" Margin="6"/>
+						</ScrollViewer>
+						<GridSplitter x:Name="BatchSplitter" Grid.Column="1" Style="{StaticResource PaneSplitter}" DragCompleted="BatchSplitter_DragCompleted"/>
+						<Grid Grid.Column="2">
+							<ListBox x:Name="LogList"
+								BorderThickness="0"
+								FontFamily="{StaticResource MonoFont}" FontSize="12"
+								SelectionMode="Extended"
+								ItemContainerStyle="{StaticResource LogItemStyle}"
+								ScrollViewer.HorizontalScrollBarVisibility="Auto"
+								ScrollViewer.CanContentScroll="True"
+								VirtualizingPanel.IsVirtualizing="True"
+								VirtualizingPanel.VirtualizationMode="Recycling"
+								VirtualizingPanel.ScrollUnit="Item"
+								ScrollViewer.ScrollChanged="LogList_ScrollChanged"
+								Loaded="LogList_Loaded">
+								<ListBox.CommandBindings>
+									<CommandBinding Command="ApplicationCommands.Copy" Executed="LogCopy_Executed"/>
+								</ListBox.CommandBindings>
+								<ListBox.ItemTemplate>
+									<DataTemplate>
+										<StackPanel Orientation="Horizontal">
+											<TextBlock Text="{Binding Time}" Width="72" Margin="8,0,0,0" Foreground="{DynamicResource MutedBrush}"/>
+											<TextBlock Text="{Binding Text}" Margin="0,0,16,0"/>
+										</StackPanel>
+									</DataTemplate>
+								</ListBox.ItemTemplate>
+							</ListBox>
+							<TextBlock x:Name="ProjectHint" Style="{StaticResource EmptyText}" Text=".uproject をこのウィンドウにドロップしてください。" Visibility="Collapsed"/>
+						</Grid>
+					</Grid>
+				</DockPanel>
+			</TabItem>
+
+			<!-- ログビューア。プロジェクトの Saved\Logs の *.log を出す(MainWindow.LogViewer.cs)。 -->
+			<TabItem x:Name="TabLogViewer" Uid="logviewer">
+				<TabItem.Header>
+					<StackPanel Orientation="Horizontal">
+						<Path Style="{StaticResource TabIconStroke}" Data="{StaticResource IconFile}"/>
+						<TextBlock Text="ログビューア"/>
+					</StackPanel>
+				</TabItem.Header>
+				<DockPanel>
+					<Border x:Name="LogViewerToolbar" DockPanel.Dock="Top" Style="{StaticResource ToolbarBorder}">
+						<DockPanel>
+							<Grid DockPanel.Dock="Right" Width="200" Margin="8,0,0,0" VerticalAlignment="Center">
+								<TextBox x:Name="LogViewerFilterBox" TextChanged="LogViewerFilterBox_TextChanged" ToolTip="ログを絞り込み"/>
+								<TextBlock x:Name="LogViewerFilterPlaceholder" Text="ログを絞り込み" Foreground="{DynamicResource DisabledBrush}" Margin="8,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+							</Grid>
+							<TextBlock x:Name="LogViewerCounts" DockPanel.Dock="Right" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Margin="8,0,0,0"/>
+							<ScrollViewer Style="{StaticResource ToolbarScroll}" PreviewMouseWheel="Toolbar_PreviewMouseWheel">
+								<StackPanel Orientation="Horizontal">
+									<ComboBox x:Name="LogFileBox" Width="340" Height="28" Margin="0,0,4,0" VerticalContentAlignment="Center"
+										ToolTip="Saved\Logs のファイル(新しい順)"
+										SelectionChanged="LogFileBox_SelectionChanged">
+										<ComboBox.ItemTemplate>
+											<DataTemplate>
+												<DockPanel>
+													<TextBlock DockPanel.Dock="Right" Text="{Binding Detail}" Foreground="{DynamicResource MutedBrush}" FontFamily="{StaticResource NumberFont}" Typography.NumeralAlignment="Tabular" Margin="12,0,0,0"/>
+													<TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+												</DockPanel>
+											</DataTemplate>
+										</ComboBox.ItemTemplate>
+									</ComboBox>
+									<local:IconButton x:Name="LogViewerRefreshButton" Icon="{StaticResource IconRefresh}" Content="再読み込み" ToolTip="ファイルの一覧を更新し、表示中のログを読み直す" Click="LogViewerRefreshButton_Click"/>
+									<Rectangle Style="{StaticResource ToolSeparator}"/>
+									<local:IconButton x:Name="LogViewerIssuesButton" Icon="{StaticResource IconAlert}" IconBrush="{DynamicResource WarningBrush}" Content="エラーと警告のみ" Click="LogViewerIssuesButton_Click"/>
+									<!-- 使う回数の少ない操作はメニューにまとめる(ツールバーに収まらないため) -->
+									<local:IconButton x:Name="LogViewerMenuButton" Icon="{StaticResource IconList}" IconFilled="True" Content="その他" ShowChevron="True" Click="LogViewerMenuButton_Click">
+										<local:IconButton.ContextMenu>
+											<ContextMenu>
+												<MenuItem Header="ログをコピー" ToolTip="表示中の全行をコピー" Click="LogViewerCopyItem_Click"/>
+												<MenuItem Header="フォルダを開く" ToolTip="Saved\Logs をエクスプローラーで開く" Click="LogViewerFolderItem_Click"/>
+												<Separator/>
+												<MenuItem Header="古いログを削除..." ToolTip="種類ごとにいちばん新しいログを残し、ほかをごみ箱へ移す(使用中のものは残す)" Click="LogViewerDeleteOldItem_Click"/>
+											</ContextMenu>
+										</local:IconButton.ContextMenu>
+									</local:IconButton>
+								</StackPanel>
+							</ScrollViewer>
+						</DockPanel>
+					</Border>
+					<Grid>
+						<ListBox x:Name="LogViewerList"
+							BorderThickness="0"
+							FontFamily="{StaticResource MonoFont}" FontSize="12"
+							SelectionMode="Extended"
+							ItemContainerStyle="{StaticResource LogItemStyle}"
+							ScrollViewer.HorizontalScrollBarVisibility="Auto"
+							ScrollViewer.CanContentScroll="True"
+							VirtualizingPanel.IsVirtualizing="True"
+							VirtualizingPanel.VirtualizationMode="Recycling"
+							VirtualizingPanel.ScrollUnit="Item"
+							ScrollViewer.ScrollChanged="LogViewerList_ScrollChanged"
+							PreviewKeyDown="LogViewerList_PreviewKeyDown"
+							Loaded="LogViewerList_Loaded">
+							<ListBox.ContextMenu>
+								<ContextMenu Opened="LogViewerListMenu_Opened">
+									<MenuItem x:Name="LogViewerCopySelectedItem" Header="コピー" InputGestureText="Ctrl+C" ToolTip="選んだ行をコピー" Click="LogViewerCopySelectedItem_Click"/>
+									<MenuItem Header="すべて選択" InputGestureText="Ctrl+A" Click="LogViewerSelectAllItem_Click"/>
+									<Separator/>
+									<MenuItem Header="ログをコピー" ToolTip="表示中の全行をコピー" Click="LogViewerCopyItem_Click"/>
+								</ContextMenu>
+							</ListBox.ContextMenu>
+							<ListBox.ItemTemplate>
+								<DataTemplate>
+									<StackPanel Orientation="Horizontal">
+										<TextBlock Text="{Binding Number}" Width="56" Margin="0,0,12,0" TextAlignment="Right" Foreground="{DynamicResource MutedBrush}"/>
+										<TextBlock Text="{Binding Text}" Margin="0,0,16,0"/>
+									</StackPanel>
+								</DataTemplate>
+							</ListBox.ItemTemplate>
+						</ListBox>
+						<TextBlock x:Name="LogViewerHint" Style="{StaticResource EmptyText}" Visibility="Collapsed"/>
+					</Grid>
+				</DockPanel>
+			</TabItem>
+		</TabControl>
+
+		<!-- ステータスバー。待機中は青、実行中はオレンジ。 -->
+		<Border x:Name="StatusBarBorder" Grid.Row="2" Background="{DynamicResource AccentBrush}" Height="24" Padding="12,0">
+			<DockPanel>
+				<TextBlock x:Name="StatusCounts" DockPanel.Dock="Right" Foreground="#FFFFFF" VerticalAlignment="Center" Margin="16,0,0,0"/>
+				<TextBlock x:Name="StatusText" Text="待機中" Foreground="#FFFFFF" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+			</DockPanel>
+		</Border>
+
+		<!-- 通知。クリックで閉じる。 -->
+		<Border x:Name="ToastBorder" Grid.Row="1" Grid.RowSpan="2"
+			HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,16,40"
+			MaxWidth="480" Padding="12,8" CornerRadius="6" BorderThickness="1"
+			Background="{DynamicResource ErrorBgBrush}" BorderBrush="{DynamicResource ErrorBrush}"
+			Visibility="Collapsed" Cursor="Hand"
+			MouseLeftButtonUp="ToastBorder_MouseLeftButtonUp">
+			<Border.Effect>
+				<DropShadowEffect BlurRadius="12" ShadowDepth="2" Opacity="0.18"/>
+			</Border.Effect>
+			<TextBlock x:Name="ToastText" TextWrapping="Wrap" Foreground="{DynamicResource TextBrush}"/>
+		</Border>
+	</Grid>
+</Window>

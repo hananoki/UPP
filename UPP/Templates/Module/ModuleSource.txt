@@ -1,0 +1,12 @@
+#include "$(ModuleName).h"
+#include "Modules/ModuleManager.h"
+
+void F$(ModuleName)Module::StartupModule()
+{
+}
+
+void F$(ModuleName)Module::ShutdownModule()
+{
+}
+
+IMPLEMENT_MODULE(F$(ModuleName)Module, $(ModuleName))

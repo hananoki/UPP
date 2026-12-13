@@ -1,0 +1,15 @@
+<Application x:Class="UPP.App"
+	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	ShutdownMode="OnMainWindowClose"
+	DispatcherUnhandledException="Application_DispatcherUnhandledException">
+	<Application.Resources>
+		<!-- 先頭は配色(Themes\Light.xaml か Themes\Dark.xaml)。Theme.Apply がここを差し替える。 -->
+		<ResourceDictionary>
+			<ResourceDictionary.MergedDictionaries>
+				<ResourceDictionary Source="Themes/Light.xaml"/>
+				<ResourceDictionary Source="Styles.xaml"/>
+			</ResourceDictionary.MergedDictionaries>
+		</ResourceDictionary>
+	</Application.Resources>
+</Application>

@@ -1,0 +1,24 @@
+<Window x:Class="UPP.ConfirmDialog"
+	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	Title="確認"
+	Width="480" SizeToContent="Height" ResizeMode="NoResize"
+	WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+	FontFamily="{StaticResource UiFont}" FontSize="13"
+	Background="{DynamicResource CanvasBrush}" Foreground="{DynamicResource TextBrush}"
+	UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+
+	<StackPanel Margin="20">
+		<TextBlock x:Name="MessageText" TextWrapping="Wrap"/>
+		<!-- 削除する項目の一覧(クリーンなど)。なければ出さない。 -->
+		<Border x:Name="ItemsBorder" Margin="0,12,0,0" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="6" Background="{DynamicResource SubtleBrush}" Visibility="Collapsed">
+			<ScrollViewer MaxHeight="240" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Padding="8,6">
+				<ItemsControl x:Name="ItemsList" FontFamily="{StaticResource MonoFont}" FontSize="12"/>
+			</ScrollViewer>
+		</Border>
+		<StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+			<Button x:Name="OkButton" Style="{StaticResource DangerButton}" Content="OK" Click="OkButton_Click"/>
+			<Button x:Name="CancelButton" Style="{StaticResource PlainButton}" Content="キャンセル" IsCancel="True" IsDefault="True" Margin="8,0,0,0"/>
+		</StackPanel>
+	</StackPanel>
+</Window>

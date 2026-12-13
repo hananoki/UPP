@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<OutputType>WinExe</OutputType>
+		<!-- VS2022 で扱える最新は .NET 9(.NET 10 は VS2026 から)。 -->
+		<TargetFramework>net9.0-windows</TargetFramework>
+		<UseWPF>true</UseWPF>
+		<Nullable>disable</Nullable>
+		<RootNamespace>UPP</RootNamespace>
+		<AssemblyName>UPP</AssemblyName>
+		<ApplicationIcon>icon.ico</ApplicationIcon>
+		<Product>UE Support Tool</Product>
+		<Version>0.2.0</Version>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<Resource Include="icon.ico" />
+		<!-- C++クラスのひな形。次の段階(新規作成)で使う。 -->
+		<EmbeddedResource Include="Templates\Class\*" />
+		<!-- モジュールのひな形。ファイル名に .cs などを含めない(.cs はコンパイルされ、Build.cs.txt の "cs" は言語名とみなされて別のアセンブリに入る)。 -->
+		<EmbeddedResource Include="Templates\Module\*" />
+	</ItemGroup>
+
+</Project>
