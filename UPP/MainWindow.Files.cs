@@ -16,7 +16,8 @@ namespace UPP
 	public partial class MainWindow
 	{
 		const double DefaultTreeWidth = 240;
-		static readonly string[] TreeRoots = { "Source", "Script", "Plugins", "Config" };
+		/// <summary>ツリーに出す、プロジェクトの直下のフォルダの名前(.upp の treeFolders。「フォルダ」のメニューで選ぶ)。</summary>
+		List<string> treeFolders = ProjectConfig.DefaultTreeFolders.ToList();
 		/// <summary>.uproject の行の下に出す、.uproject と同じ所のファイルの拡張子。</summary>
 		static readonly string[] TreeFileExtensions = { ".code-workspace" };
 
@@ -233,19 +234,25 @@ namespace UPP
 			listPath = Remap(listPath);
 		}
 
-		/// <summary>ツリーに出るフォルダ(Source、Plugins、Config とその中)か。</summary>
-		static bool IsTreePath(string path)
+		/// <summary>ツリーに出るフォルダ(treeFolders とその中)か。</summary>
+		bool IsTreePath(string path)
 		{
 			if (path.Length == 0)
 			{
 				return false;
 			}
 			var first = path.Split('\\')[0];
-			return TreeRoots.Any(name => string.Equals(name, first, StringComparison.OrdinalIgnoreCase));
+			return IsTreeFolder(first);
+		}
+
+		/// <summary>name(プロジェクトの直下のフォルダの名前)をツリーに出すか。</summary>
+		bool IsTreeFolder(string name)
+		{
+			return treeFolders.Any(item => string.Equals(item, name, StringComparison.OrdinalIgnoreCase));
 		}
 
 		/// <summary>一覧で開いたフォルダに対応するツリーの項目。ツリーにないフォルダなら null。</summary>
-		static string TreeKeyFor(string path)
+		string TreeKeyFor(string path)
 		{
 			return path.Length == 0 ? TreeRow.ProjectKey : IsTreePath(path) ? path : null;
 		}

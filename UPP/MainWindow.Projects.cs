@@ -49,9 +49,10 @@ namespace UPP
 				return false;
 			}
 			List<BatchButton> loaded;
+			List<string> loadedTreeFolders;
 			try
 			{
-				loaded = ProjectConfig.Load(path);
+				loaded = ProjectConfig.Load(path, out loadedTreeFolders);
 			}
 			catch (Exception e)
 			{
@@ -61,6 +62,7 @@ namespace UPP
 
 			project = path;
 			buttons = loaded;
+			treeFolders = loadedTreeFolders;
 			Title = $"{System.IO.Path.GetFileName(path)} - UPP";
 			// 次回起動時に開けないだけなので、保存の失敗で操作は止めない。
 			appState.AddProject(path);

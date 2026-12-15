@@ -122,23 +122,16 @@
 								<local:IconButton x:Name="CleanButton" Icon="{StaticResource IconBroom}" Content="クリーン" Click="CleanButton_Click"/>
 								<Rectangle Style="{StaticResource ToolSeparator}"/>
 								<local:IconButton x:Name="PromptButton" Icon="{StaticResource IconTerminal}" Content="コマンドプロンプト" Click="PromptButton_Click"/>
-								<local:IconButton x:Name="FolderButton" Icon="{StaticResource IconFolder}" Content="フォルダ" ShowChevron="True" Click="FolderButton_Click">
+								<!-- ツリーに出すフォルダを選ぶ。中身は開くたびにプロジェクトの直下のフォルダから作る(FolderButton_Click)。 -->
+								<local:IconButton x:Name="FolderButton" Icon="{StaticResource IconFolder}" Content="フォルダ" ShowChevron="True" ToolTip="ツリーに出すフォルダを選ぶ" Click="FolderButton_Click">
 									<local:IconButton.ContextMenu>
-										<!-- Tag がプロジェクトのフォルダからの相対パス -->
-										<ContextMenu>
-											<MenuItem Header="プロジェクトのフォルダ" Tag="" Click="FolderItem_Click"/>
-											<MenuItem Header="Source" Tag="Source" Click="FolderItem_Click"/>
-											<MenuItem Header="Content" Tag="Content" Click="FolderItem_Click"/>
-											<MenuItem Header="Config" Tag="Config" Click="FolderItem_Click"/>
-											<MenuItem Header="Plugins" Tag="Plugins" Click="FolderItem_Click"/>
-											<MenuItem Header="Saved" Tag="Saved" Click="FolderItem_Click"/>
-										</ContextMenu>
+										<ContextMenu x:Name="FolderMenu"/>
 									</local:IconButton.ContextMenu>
 								</local:IconButton>
 							</StackPanel>
 						</ScrollViewer>
 					</Border>
-					<!-- 左がツリー(.uproject、Source、Plugins、Config)、右が一覧。境目はドラッグで幅を変えられる。 -->
+					<!-- 左がツリー(.uproject と、「フォルダ」のメニューで選んだフォルダ)、右が一覧。境目はドラッグで幅を変えられる。 -->
 					<Grid>
 						<Grid.ColumnDefinitions>
 							<ColumnDefinition x:Name="TreeColumn" Width="240" MinWidth="120"/>

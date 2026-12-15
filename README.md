@@ -37,7 +37,7 @@ Visual Studio 2022(「.NET デスクトップ開発」ワークロード)で `UP
 
 - .uproject
 - 同じ場所にある `*.code-workspace`(ダブルクリックで VS Code などが開きます)
-- Source、Script、Plugins、Config(フォルダがないものは出ません)
+- ツールバーの「フォルダ」で選んだ、プロジェクトの直下のフォルダ(名前順)。初めは Source、Script、Plugins、Config です(フォルダがないものは出ません)
 
 ### ツールバー
 
@@ -46,7 +46,7 @@ Visual Studio 2022(「.NET デスクトップ開発」ワークロード)で `UP
 - VS プロジェクトを更新
 - クリーン: プロジェクトと、Source のあるプラグインの `Binaries` と `Intermediate` を消します
 - コマンドプロンプト
-- フォルダ: プロジェクト、Source、Content、Config、Plugins、Saved のどれかをエクスプローラーで開きます
+- フォルダ: プロジェクトの直下のフォルダがチェック付きで並びます。チェックしたものがツリーに出ます。選んだものはプロジェクトの .upp(`treeFolders`)に保存します
 - 新規作成: フォルダ、テキスト、C++ クラス(親クラスを選べます)
 
 ### キー

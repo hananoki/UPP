@@ -98,21 +98,68 @@ namespace UPP
 			});
 		}
 
+		/* 「フォルダ」のメニュー。プロジェクトの直下のフォルダをチェック付きで並べ、チェックしたものをツリーに出す。 */
+
 		void FolderButton_Click(object sender, RoutedEventArgs e)
 		{
+			FolderMenu.Items.Clear();
+			foreach (var name in ProjectFolderNames())
+			{
+				var item = new MenuItem
+				{
+					Header = name,
+					Tag = name,
+					IsCheckable = true,
+					IsChecked = IsTreeFolder(name),
+					// 続けて何個も選べるように、押しても閉じない。
+					StaysOpenOnClick = true,
+				};
+				item.Click += FolderItem_Click;
+				FolderMenu.Items.Add(item);
+			}
+			if (FolderMenu.Items.Count == 0)
+			{
+				FolderMenu.Items.Add(new MenuItem { Header = "フォルダがありません", IsEnabled = false });
+			}
 			FolderButton.OpenMenu();
+		}
+
+		/// <summary>プロジェクトの直下のフォルダの名前。並びは一覧と同じ(読み込んだ中身があればそれ)。</summary>
+		List<string> ProjectFolderNames()
+		{
+			if (folderCache.TryGetValue("", out var root))
+			{
+				return root.Where(entry => entry.IsDir).Select(entry => entry.Name).ToList();
+			}
+			try
+			{
+				return Directory.GetDirectories(ProjectDir).Select(Path.GetFileName).OrderBy(name => name, StringComparer.OrdinalIgnoreCase).ToList();
+			}
+			catch (Exception)
+			{
+				return new List<string>();
+			}
 		}
 
 		void FolderItem_Click(object sender, RoutedEventArgs e)
 		{
-			var name = (string)((MenuItem)sender).Tag ?? "";
-			var path = name.Length == 0 ? ProjectDir : Path.Combine(ProjectDir, name);
-			if (!Directory.Exists(path))
+			var item = (MenuItem)sender;
+			var name = (string)item.Tag;
+			var next = treeFolders.Where(folder => !string.Equals(folder, name, StringComparison.OrdinalIgnoreCase)).ToList();
+			if (item.IsChecked)
 			{
-				Toast($"フォルダが見つかりません: {path}");
-				return;
+				next.Add(name);
 			}
-			RunAction(() => Shell.Open(path));
+			treeFolders = next;
+			RenderTree();
+			try
+			{
+				ProjectConfig.SaveTreeFolders(project, treeFolders);
+			}
+			catch (Exception error)
+			{
+				Toast(error.Message);
+			}
 		}
 
 		/* クリーン。対象は確認のときと削除のときで、それぞれ探し直す。 */

@@ -82,13 +82,10 @@ namespace UPP
 
 			if (folderCache.TryGetValue("", out var root))
 			{
-				foreach (var name in TreeRoots)
+				// 並びは一覧と同じ(名前順)。
+				foreach (var entry in root.Where(item => item.IsDir && IsTreeFolder(item.Name)))
 				{
-					var entry = root.FirstOrDefault(item => item.IsDir && string.Equals(item.Name, name, StringComparison.OrdinalIgnoreCase));
-					if (entry != null)
-					{
-						Add(entry, "", 1);
-					}
+					Add(entry, "", 1);
 				}
 			}
 			return rows;

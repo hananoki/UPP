@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 
 namespace UPP.Core
 {
@@ -40,12 +41,20 @@ namespace UPP.Core
 		}
 	}
 
-	/// <summary>AAA.uproject と同じ場所の AAA.upp(JSON)。</summary>
+	/// <summary>
+	/// AAA.uproject と同じ場所の AAA.upp(JSON)。
+	/// buttons: バッチ実行タブのボタン。treeFolders: エクスプローラのツリーに出す、プロジェクトの直下のフォルダの名前(WPF 版だけ)。
+	/// 保存するときは、知らないキーも残す。
+	/// </summary>
 	static class ProjectConfig
 	{
-		public static List<BatchButton> Load(string project)
+		/// <summary>.upp に treeFolders がないときにツリーに出すフォルダ。</summary>
+		public static readonly string[] DefaultTreeFolders = { "Source", "Script", "Plugins", "Config" };
+
+		public static List<BatchButton> Load(string project, out List<string> treeFolders)
 		{
 			var buttons = new List<BatchButton>();
+			treeFolders = DefaultTreeFolders.ToList();
 			var path = ProjectPaths.UppPath(project);
 			if (!File.Exists(path))
 			{
@@ -63,6 +72,10 @@ namespace UPP.Core
 			catch (Exception e)
 			{
 				throw new InvalidDataException($"{path} の形式が正しくありません: {e.Message}", e);
+			}
+			if (obj.ContainsKey("treeFolders"))
+			{
+				treeFolders = Json.GetStrings(obj, "treeFolders");
 			}
 			foreach (var item in Json.GetArray(obj, "buttons"))
 			{
@@ -103,7 +116,33 @@ namespace UPP.Core
 				}
 				list.Add(item);
 			}
-			Json.WriteFile(ProjectPaths.UppPath(project), new Dictionary<string, object> { ["buttons"] = list });
+			Update(project, obj => obj["buttons"] = list);
+		}
+
+		public static void SaveTreeFolders(string project, IEnumerable<string> folders)
+		{
+			var list = folders.Cast<object>().ToList();
+			Update(project, obj => obj["treeFolders"] = list);
+		}
+
+		/// <summary>今の .upp を読んで change で変えて書く。読めなければ空から作る。</summary>
+		static void Update(string project, Action<IDictionary<string, object>> change)
+		{
+			var path = ProjectPaths.UppPath(project);
+			IDictionary<string, object> obj = null;
+			if (File.Exists(path))
+			{
+				try
+				{
+					obj = Json.ReadObjectFile(path);
+				}
+				catch (Exception)
+				{
+				}
+			}
+			obj = obj ?? new Dictionary<string, object>();
+			change(obj);
+			Json.WriteFile(path, obj);
 		}
 
 		static long lastId;
