@@ -479,6 +479,61 @@
 					</Grid>
 				</DockPanel>
 			</TabItem>
+
+			<!-- リダイレクタ。Config の *.ini の ActiveClassRedirects などの行を、行頭の ; でオンとオフにする(MainWindow.Redirects.cs)。 -->
+			<TabItem x:Name="TabRedirects" Uid="redirects">
+				<TabItem.Header>
+					<StackPanel Orientation="Horizontal">
+						<Path Style="{StaticResource TabIconStroke}" Data="{StaticResource IconLaunch}"/>
+						<TextBlock Text="リダイレクタ"/>
+					</StackPanel>
+				</TabItem.Header>
+				<DockPanel>
+					<Border DockPanel.Dock="Top" Style="{StaticResource ToolbarBorder}">
+						<DockPanel>
+							<TextBlock x:Name="RedirectCounts" DockPanel.Dock="Right" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Margin="8,0,0,0"/>
+							<ScrollViewer Style="{StaticResource ToolbarScroll}" PreviewMouseWheel="Toolbar_PreviewMouseWheel">
+								<StackPanel Orientation="Horizontal">
+									<local:IconButton x:Name="RedirectRefreshButton" Icon="{StaticResource IconRefresh}" Content="再読み込み" ToolTip="ini を読み直す" Click="RedirectRefreshButton_Click"/>
+									<TextBlock Text="チェックを外すと行頭に ; を付けて無効にします。エディタには次の起動から効きます。" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Margin="8,0,0,0"/>
+								</StackPanel>
+							</ScrollViewer>
+						</DockPanel>
+					</Border>
+					<Grid Margin="8">
+						<ListView x:Name="RedirectList" SelectionMode="Single">
+							<ListView.View>
+								<GridView>
+									<GridViewColumn Header="有効" Width="44">
+										<GridViewColumn.CellTemplate>
+											<DataTemplate>
+												<CheckBox IsChecked="{Binding Enabled, Mode=TwoWay}" Click="RedirectCheck_Click" HorizontalAlignment="Center" ToolTip="外すと行頭に ; を付けて無効にする"/>
+											</DataTemplate>
+										</GridViewColumn.CellTemplate>
+									</GridViewColumn>
+									<GridViewColumn Header="旧" Width="240">
+										<GridViewColumn.CellTemplate>
+											<DataTemplate>
+												<TextBlock Text="{Binding Old}" ToolTip="{Binding Detail}" TextTrimming="CharacterEllipsis"/>
+											</DataTemplate>
+										</GridViewColumn.CellTemplate>
+									</GridViewColumn>
+									<GridViewColumn Header="新" Width="240">
+										<GridViewColumn.CellTemplate>
+											<DataTemplate>
+												<TextBlock Text="{Binding New}" ToolTip="{Binding Detail}" TextTrimming="CharacterEllipsis"/>
+											</DataTemplate>
+										</GridViewColumn.CellTemplate>
+									</GridViewColumn>
+									<GridViewColumn Header="種類" Width="170" DisplayMemberBinding="{Binding Key}"/>
+									<GridViewColumn Header="ファイル" Width="260" DisplayMemberBinding="{Binding Location}"/>
+								</GridView>
+							</ListView.View>
+						</ListView>
+						<TextBlock x:Name="RedirectEmpty" Style="{StaticResource EmptyText}"/>
+					</Grid>
+				</DockPanel>
+			</TabItem>
 		</TabControl>
 
 		<!-- ステータスバー。待機中は青、実行中はオレンジ。 -->
