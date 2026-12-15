@@ -21,7 +21,7 @@ namespace UPP.Core
 
 		public bool IsCommand => !string.IsNullOrEmpty(Command);
 
-		/// <summary>設定タブの一覧に出す中身。バッチはパス、コマンドは1行目(複数行なら「…」を付ける)。</summary>
+		/// <summary>設定のダイアログの一覧に出す中身。バッチはパス、コマンドは1行目(複数行なら「…」を付ける)。</summary>
 		public string Target
 		{
 			get

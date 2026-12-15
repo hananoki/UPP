@@ -371,21 +371,14 @@ namespace UPP
 			if (project != null && buttons.Count == 0)
 			{
 				var addBatch = PaneButton("IconAdd", "バッチを追加");
-				addBatch.Click += (sender, e) =>
-				{
-					ShowTab(TabSettings);
-					EditBatchButton(null);
-				};
+				addBatch.Click += (sender, e) => EditBatchButton(null);
 				BatchButtonsPanel.Children.Add(addBatch);
 				var addCommand = PaneButton("IconTerminal", "コマンドを追加");
-				addCommand.Click += (sender, e) =>
-				{
-					ShowTab(TabSettings);
-					EditBatchButton(null, true);
-				};
+				addCommand.Click += (sender, e) => EditBatchButton(null, true);
 				BatchButtonsPanel.Children.Add(addCommand);
 			}
 			StopButton.IsEnabled = job != null;
+			SettingsButton.IsEnabled = project != null;
 			UpdateStatus();
 		}
 

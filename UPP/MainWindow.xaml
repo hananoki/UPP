@@ -271,46 +271,6 @@
 				</DockPanel>
 			</TabItem>
 
-			<!-- 設定 -->
-			<TabItem x:Name="TabSettings" Uid="settings">
-				<TabItem.Header>
-					<StackPanel Orientation="Horizontal">
-						<Path Style="{StaticResource TabIconFill}" Data="{StaticResource IconGear}"/>
-						<TextBlock Text="設定"/>
-					</StackPanel>
-				</TabItem.Header>
-				<DockPanel>
-					<Border DockPanel.Dock="Top" Style="{StaticResource ToolbarBorder}">
-						<ScrollViewer Style="{StaticResource ToolbarScroll}" PreviewMouseWheel="Toolbar_PreviewMouseWheel">
-							<StackPanel Orientation="Horizontal">
-								<local:IconButton x:Name="AddButton" Icon="{StaticResource IconAdd}" Content="バッチを追加" Click="AddButton_Click"/>
-								<local:IconButton x:Name="AddCommandButton" Icon="{StaticResource IconTerminal}" Content="コマンドを追加" ToolTip="ツールに書いたコマンドを、バッチと同じくバッチ実行タブで実行する" Click="AddCommandButton_Click"/>
-								<local:IconButton x:Name="EditButton" Icon="{StaticResource IconEdit}" Content="編集" Click="EditButton_Click"/>
-								<local:IconButton x:Name="DeleteButton" Icon="{StaticResource IconDelete}" Content="削除" Click="DeleteButton_Click"/>
-								<Rectangle Style="{StaticResource ToolSeparator}"/>
-								<local:IconButton x:Name="MoveUpButton" Icon="{StaticResource IconUp}" Content="上へ" Click="MoveUpButton_Click"/>
-								<local:IconButton x:Name="MoveDownButton" Icon="{StaticResource IconDown}" Content="下へ" Click="MoveDownButton_Click"/>
-							</StackPanel>
-						</ScrollViewer>
-					</Border>
-					<Grid Margin="8">
-						<ListView x:Name="SettingsList" SelectionMode="Single"
-							SelectionChanged="SettingsList_SelectionChanged"
-							MouseDoubleClick="SettingsList_MouseDoubleClick">
-							<ListView.View>
-								<GridView>
-									<GridViewColumn Header="ボタン名" Width="150" DisplayMemberBinding="{Binding Label}"/>
-									<GridViewColumn Header="バッチ / コマンド" Width="280" DisplayMemberBinding="{Binding Target}"/>
-									<GridViewColumn Header="引数" Width="160" DisplayMemberBinding="{Binding Args}"/>
-									<GridViewColumn Header="作業フォルダ" Width="200" DisplayMemberBinding="{Binding Cwd}"/>
-								</GridView>
-							</ListView.View>
-						</ListView>
-						<TextBlock x:Name="SettingsEmpty" Style="{StaticResource EmptyText}"/>
-					</Grid>
-				</DockPanel>
-			</TabItem>
-
 			<!-- バッチ実行 -->
 			<TabItem x:Name="TabLog" Uid="log">
 				<TabItem.Header>
@@ -337,6 +297,8 @@
 										Checked="ClearOnRunBox_Changed" Unchecked="ClearOnRunBox_Changed"/>
 									<local:IconButton x:Name="CopyButton" Icon="{StaticResource IconCopy}" Content="ログをコピー" Click="CopyButton_Click"/>
 									<local:IconButton x:Name="IssuesButton" Icon="{StaticResource IconAlert}" IconBrush="{DynamicResource WarningBrush}" Content="エラーと警告のみ" Click="IssuesButton_Click"/>
+									<Rectangle Style="{StaticResource ToolSeparator}"/>
+									<local:IconButton x:Name="SettingsButton" Icon="{StaticResource IconGear}" IconFilled="True" Content="設定" ToolTip="バッチとコマンドの登録(追加、編集、削除、並べ替え)" Click="SettingsButton_Click"/>
 								</StackPanel>
 							</ScrollViewer>
 						</DockPanel>

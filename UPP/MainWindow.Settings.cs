@@ -12,6 +12,39 @@ namespace UPP
 		/// <summary>開いているプロジェクトのバッチの登録(.upp の buttons)。</summary>
 		List<BatchButton> buttons = new List<BatchButton>();
 
+		/// <summary>開いている設定のダイアログ(バッチ実行タブのツールバーの「設定」)。閉じていれば null。</summary>
+		BatchSettingsDialog settingsDialog;
+
+		/// <summary>ダイアログを出すときの親。設定のダイアログが開いていればそれ。</summary>
+		Window DialogOwner => (Window)settingsDialog ?? this;
+
+		void SettingsButton_Click(object sender, RoutedEventArgs e)
+		{
+			if (project == null || settingsDialog != null)
+			{
+				return;
+			}
+			var dialog = new BatchSettingsDialog { Owner = this };
+			dialog.AddButton.Click += AddButton_Click;
+			dialog.AddCommandButton.Click += AddCommandButton_Click;
+			dialog.EditButton.Click += EditButton_Click;
+			dialog.DeleteButton.Click += DeleteButton_Click;
+			dialog.MoveUpButton.Click += MoveUpButton_Click;
+			dialog.MoveDownButton.Click += MoveDownButton_Click;
+			dialog.SettingsList.SelectionChanged += SettingsList_SelectionChanged;
+			dialog.SettingsList.MouseDoubleClick += SettingsList_MouseDoubleClick;
+			settingsDialog = dialog;
+			try
+			{
+				RenderSettings();
+				dialog.ShowDialog();
+			}
+			finally
+			{
+				settingsDialog = null;
+			}
+		}
+
 		/// <summary>保存してから画面に反映する。保存できなければ元に戻す。</summary>
 		bool ChangeButtons(List<BatchButton> next, string selectId)
 		{
@@ -25,7 +58,15 @@ namespace UPP
 			}
 			catch (Exception e)
 			{
-				Toast($"設定を保存できません: {e.Message}");
+				// 設定のダイアログを開いているときは、後ろのトーストが見えないので、メッセージで出す。
+				if (settingsDialog != null)
+				{
+					MessageBox.Show(settingsDialog, $"設定を保存できません: {e.Message}", "UPP", MessageBoxButton.OK, MessageBoxImage.Error);
+				}
+				else
+				{
+					Toast($"設定を保存できません: {e.Message}");
+				}
 				return false;
 			}
 			buttons = next;
@@ -34,37 +75,46 @@ namespace UPP
 			return true;
 		}
 
-		BatchButton SelectedButton => SettingsList.SelectedItem as BatchButton;
+		BatchButton SelectedButton => settingsDialog?.SettingsList.SelectedItem as BatchButton;
 
 		int SelectedButtonIndex => SelectedButton != null ? buttons.IndexOf(SelectedButton) : -1;
 
+		/// <summary>設定のダイアログの一覧を描き直す。ダイアログを開いていなければ何もしない。</summary>
 		void RenderSettings(string selectId = null)
 		{
+			var dialog = settingsDialog;
+			if (dialog == null)
+			{
+				return;
+			}
 			selectId = selectId ?? SelectedButton?.Id;
-			SettingsList.ItemsSource = null;
-			SettingsList.ItemsSource = buttons;
+			dialog.SettingsList.ItemsSource = null;
+			dialog.SettingsList.ItemsSource = buttons;
 			var selected = buttons.FirstOrDefault(button => button.Id == selectId);
 			if (selected != null)
 			{
-				SettingsList.SelectedItem = selected;
-				SettingsList.ScrollIntoView(selected);
+				dialog.SettingsList.SelectedItem = selected;
+				dialog.SettingsList.ScrollIntoView(selected);
 			}
-			SettingsEmpty.Text = project != null
-				? "「バッチを追加」か「コマンドを追加」から、バッチ実行タブに置くボタンを登録してください。"
-				: ".uproject をこのウィンドウにドロップしてください。";
-			SettingsEmpty.Visibility = buttons.Count > 0 ? Visibility.Collapsed : Visibility.Visible;
+			dialog.SettingsEmpty.Text = "「バッチを追加」か「コマンドを追加」から、バッチ実行タブに置くボタンを登録してください。";
+			dialog.SettingsEmpty.Visibility = buttons.Count > 0 ? Visibility.Collapsed : Visibility.Visible;
 			UpdateSettingsTools();
 		}
 
 		void UpdateSettingsTools()
 		{
+			var dialog = settingsDialog;
+			if (dialog == null)
+			{
+				return;
+			}
 			var index = SelectedButtonIndex;
-			AddButton.IsEnabled = project != null;
-			AddCommandButton.IsEnabled = project != null;
-			EditButton.IsEnabled = index >= 0;
-			DeleteButton.IsEnabled = index >= 0;
-			MoveUpButton.IsEnabled = index > 0;
-			MoveDownButton.IsEnabled = index >= 0 && index < buttons.Count - 1;
+			dialog.AddButton.IsEnabled = project != null;
+			dialog.AddCommandButton.IsEnabled = project != null;
+			dialog.EditButton.IsEnabled = index >= 0;
+			dialog.DeleteButton.IsEnabled = index >= 0;
+			dialog.MoveUpButton.IsEnabled = index > 0;
+			dialog.MoveDownButton.IsEnabled = index >= 0 && index < buttons.Count - 1;
 		}
 
 		void SettingsList_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
@@ -107,7 +157,7 @@ namespace UPP
 				return;
 			}
 			var isCommand = button?.IsCommand ?? command;
-			var dialog = new BatchDialog(button, ProjectDir, isCommand) { Owner = this };
+			var dialog = new BatchDialog(button, ProjectDir, isCommand) { Owner = DialogOwner };
 			if (isCommand)
 			{
 				dialog.SetCommandSize(appState.CommandDialogWidth, appState.CommandDialogHeight);
@@ -157,7 +207,7 @@ namespace UPP
 			var message = button.IsCommand
 				? $"「{button.Label}」のボタンを削除します(書いたコマンドも消えます)。"
 				: $"「{button.Label}」のボタンを削除します。バッチファイル自体は削除しません。";
-			var confirm = new ConfirmDialog("ボタンを削除", message, null, "削除") { Owner = this };
+			var confirm = new ConfirmDialog("ボタンを削除", message, null, "削除") { Owner = DialogOwner };
 			if (confirm.ShowDialog() == true)
 			{
 				ChangeButtons(buttons.Where(item => item.Id != button.Id).ToList(), null);

@@ -15,7 +15,7 @@ namespace UPP
 {
 	/// <summary>
 	/// メインウィンドウ。機能ごとにファイルを分けている。
-	/// MainWindow.Projects.cs(プロジェクト一覧)、MainWindow.Settings.cs(設定)、MainWindow.Log.cs(バッチ実行とログ)、
+	/// MainWindow.Projects.cs(プロジェクト一覧)、MainWindow.Settings.cs(バッチとコマンドの登録)、MainWindow.Log.cs(バッチ実行とログ)、
 	/// MainWindow.Explorer.cs(プロジェクトエクスプローラのツールバー)、MainWindow.Files.cs(ツリーと一覧、新規作成)、
 	/// MainWindow.Shell.cs(右クリックメニュー、ファイル操作、ドラッグ&ドロップ)、MainWindow.LogViewer.cs(ログビューア)、MainWindow.Redirects.cs(リダイレクタ)。
 	/// </summary>
@@ -328,7 +328,7 @@ namespace UPP
 
 		/* 機能タブ */
 
-		TabItem[] AllTabs => new[] { TabProjects, TabExplorer, TabSettings, TabLog, TabLogViewer, TabRedirects };
+		TabItem[] AllTabs => new[] { TabProjects, TabExplorer, TabLog, TabLogViewer, TabRedirects };
 
 		void Tabs_SelectionChanged(object sender, SelectionChangedEventArgs e)
 		{
