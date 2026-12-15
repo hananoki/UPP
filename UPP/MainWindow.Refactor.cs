@@ -102,7 +102,7 @@ namespace UPP
 
 		/// <summary>
 		/// クラス名の変更。名前を入れ(ここで行うことをまとめ、使えない名前はダイアログの中に出す)、
-		/// 変更する所の一覧を確認してから行う。結果はバッチ実行タブのログに出す。
+		/// 変更する所の一覧を確認してから行う。結果はコマンドタブのログに出す。
 		/// </summary>
 		void RenameClass(ClassRenameTarget target)
 		{
@@ -200,7 +200,7 @@ namespace UPP
 			{
 				Toast(done.Count == 0
 					? failure
-					: $"クラス名の変更が途中で止まりました。変えた所はバッチ実行タブのログを確認してください: {failure}");
+					: $"クラス名の変更が途中で止まりました。変えた所はコマンドタブのログを確認してください: {failure}");
 				return;
 			}
 			Toast(renamedFiles
@@ -294,7 +294,7 @@ namespace UPP
 
 		/// <summary>
 		/// モジュール名の変更。名前を入れ(ここで行うことをまとめ、使えない名前はダイアログの中に出す)、
-		/// 変更する所の一覧を確認してから行う。結果はバッチ実行タブのログに出す。
+		/// 変更する所の一覧を確認してから行う。結果はコマンドタブのログに出す。
 		/// </summary>
 		void RenameModule(ModuleLocation module)
 		{
@@ -379,7 +379,7 @@ namespace UPP
 			{
 				Toast(done.Count == 0
 					? failure
-					: $"モジュール名の変更が途中で止まりました。変えた所はバッチ実行タブのログを確認してください: {failure}");
+					: $"モジュール名の変更が途中で止まりました。変えた所はコマンドタブのログを確認してください: {failure}");
 				return;
 			}
 			Toast($"モジュール名を {plan.NewName} に変更しました。クリーンしてから VS プロジェクトを更新してください。", true);

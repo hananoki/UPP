@@ -228,7 +228,7 @@ namespace UPP
 			AppendRows(logRows);
 			if (failed.Count > 0)
 			{
-				Toast($"{failed.Count} 個のフォルダを削除できませんでした。詳細はバッチ実行タブのログを確認してください。");
+				Toast($"{failed.Count} 個のフォルダを削除できませんでした。詳細はコマンドタブのログを確認してください。");
 			}
 			UpdateProjectTools();
 			RenderBatchButtons();

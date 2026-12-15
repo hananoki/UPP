@@ -12,7 +12,7 @@ namespace UPP
 		/// <summary>開いているプロジェクトのバッチの登録(.upp の buttons)。</summary>
 		List<BatchButton> buttons = new List<BatchButton>();
 
-		/// <summary>開いている設定のダイアログ(バッチ実行タブのツールバーの「設定」)。閉じていれば null。</summary>
+		/// <summary>開いている設定のダイアログ(コマンドタブのツールバーの「設定」)。閉じていれば null。</summary>
 		BatchSettingsDialog settingsDialog;
 
 		/// <summary>ダイアログを出すときの親。設定のダイアログが開いていればそれ。</summary>
@@ -96,7 +96,7 @@ namespace UPP
 				dialog.SettingsList.SelectedItem = selected;
 				dialog.SettingsList.ScrollIntoView(selected);
 			}
-			dialog.SettingsEmpty.Text = "「バッチを追加」か「コマンドを追加」から、バッチ実行タブに置くボタンを登録してください。";
+			dialog.SettingsEmpty.Text = "「バッチを追加」か「コマンドを追加」から、コマンドタブに置くボタンを登録してください。";
 			dialog.SettingsEmpty.Visibility = buttons.Count > 0 ? Visibility.Collapsed : Visibility.Visible;
 			UpdateSettingsTools();
 		}

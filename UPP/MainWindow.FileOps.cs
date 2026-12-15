@@ -120,11 +120,11 @@ namespace UPP
 			AppendRows(logRows);
 			if (failure != null)
 			{
-				Toast($"#include の削除が途中で止まりました。バッチ実行タブのログを確認してください: {failure}");
+				Toast($"#include の削除が途中で止まりました。コマンドタブのログを確認してください: {failure}");
 			}
 			else if (warnings.Count > 0)
 			{
-				Toast("消せなかった #include があります。バッチ実行タブのログを確認してください。");
+				Toast("消せなかった #include があります。コマンドタブのログを確認してください。");
 			}
 			else
 			{
@@ -388,15 +388,15 @@ namespace UPP
 
 			if (failure != null)
 			{
-				Toast($"API の書き換えが途中で止まりました。バッチ実行タブのログを確認してください: {failure}");
+				Toast($"API の書き換えが途中で止まりました。コマンドタブのログを確認してください: {failure}");
 			}
 			else if (redirectFailure != null)
 			{
-				Toast($"CoreRedirects を足せませんでした。バッチ実行タブのログを確認してください: {redirectFailure}");
+				Toast($"CoreRedirects を足せませんでした。コマンドタブのログを確認してください: {redirectFailure}");
 			}
 			else if (plan.Skipped.Count > 0)
 			{
-				Toast("一緒に移動しなかったファイルか、API を書き換えなかったフォルダがあります。バッチ実行タブのログを確認してください。");
+				Toast("一緒に移動しなかったファイルか、API を書き換えなかったフォルダがあります。コマンドタブのログを確認してください。");
 			}
 			else
 			{
@@ -451,11 +451,11 @@ namespace UPP
 			AppendRows(logRows);
 			if (failure != null)
 			{
-				Toast($"#include の修正が途中で止まりました。バッチ実行タブのログを確認してください: {failure}");
+				Toast($"#include の修正が途中で止まりました。コマンドタブのログを確認してください: {failure}");
 			}
 			else if (warnings.Count > 0)
 			{
-				Toast("直せなかった #include があります。バッチ実行タブのログを確認してください。");
+				Toast("直せなかった #include があります。コマンドタブのログを確認してください。");
 			}
 			else
 			{

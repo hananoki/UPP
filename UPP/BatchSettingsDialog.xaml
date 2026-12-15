@@ -14,7 +14,7 @@
 		<Border DockPanel.Dock="Top" Style="{StaticResource ToolbarBorder}">
 			<StackPanel Orientation="Horizontal">
 				<local:IconButton x:Name="AddButton" Icon="{StaticResource IconAdd}" Content="バッチを追加"/>
-				<local:IconButton x:Name="AddCommandButton" Icon="{StaticResource IconTerminal}" Content="コマンドを追加" ToolTip="ツールに書いたコマンドを、バッチと同じくバッチ実行タブで実行する"/>
+				<local:IconButton x:Name="AddCommandButton" Icon="{StaticResource IconTerminal}" Content="コマンドを追加" ToolTip="ツールに書いたコマンドを、バッチと同じくコマンドタブで実行する"/>
 				<local:IconButton x:Name="EditButton" Icon="{StaticResource IconEdit}" Content="編集"/>
 				<local:IconButton x:Name="DeleteButton" Icon="{StaticResource IconDelete}" Content="削除"/>
 				<Rectangle Style="{StaticResource ToolSeparator}"/>

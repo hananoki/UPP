@@ -6,7 +6,7 @@ using System.Linq;
 namespace UPP.Core
 {
 	/// <summary>
-	/// バッチ実行タブに置くボタン。path と cwd はプロジェクト配下なら相対パス。
+	/// コマンドタブに置くボタン。path と cwd はプロジェクト配下なら相対パス。
 	/// Command があればコマンド(ツールに書いたコマンドを、一時的なバッチファイルにして実行する)。そのときは Path と Args を使わない。
 	/// </summary>
 	sealed class BatchButton
@@ -43,7 +43,7 @@ namespace UPP.Core
 
 	/// <summary>
 	/// AAA.uproject と同じ場所の AAA.upp(JSON)。
-	/// buttons: バッチ実行タブのボタン。treeFolders: エクスプローラのツリーに出す、プロジェクトの直下のフォルダの名前(WPF 版だけ)。
+	/// buttons: コマンドタブのボタン。treeFolders: エクスプローラのツリーに出す、プロジェクトの直下のフォルダの名前(WPF 版だけ)。
 	/// 保存するときは、知らないキーも残す。
 	/// </summary>
 	static class ProjectConfig

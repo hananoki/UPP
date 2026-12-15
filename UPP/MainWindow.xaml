@@ -271,12 +271,12 @@
 				</DockPanel>
 			</TabItem>
 
-			<!-- バッチ実行 -->
+			<!-- コマンド(旧バッチ実行) -->
 			<TabItem x:Name="TabLog" Uid="log">
 				<TabItem.Header>
 					<StackPanel Orientation="Horizontal">
 						<Path Style="{StaticResource TabIconFill}" Data="{StaticResource IconBatch}"/>
-						<TextBlock Text="バッチ実行"/>
+						<TextBlock Text="コマンド"/>
 					</StackPanel>
 				</TabItem.Header>
 				<DockPanel>

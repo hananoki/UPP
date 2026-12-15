@@ -345,7 +345,7 @@ namespace UPP
 			return element;
 		}
 
-		/// <summary>バッチ実行タブの左ペインに、バッチとコマンドのボタンを1行に1つ並べる。</summary>
+		/// <summary>コマンドタブの左ペインに、バッチとコマンドのボタンを1行に1つ並べる。</summary>
 		void RenderBatchButtons()
 		{
 			BatchButtonsPanel.Children.Clear();
