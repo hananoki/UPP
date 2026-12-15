@@ -42,7 +42,7 @@ namespace UPP
 	}
 
 	/// <summary>
-	/// リダイレクタタブ。プロジェクトとプラグインの Config の *.ini の Active*Redirects の行を出し、
+	/// リダイレクタタブ。プロジェクトとプラグインの Config の *.ini の [CoreRedirects] の行を出し、
 	/// チェックボックスで行頭の ; を付け外しする(一時的に外して、問題があれば戻せるように)。
 	/// </summary>
 	public partial class MainWindow
@@ -89,7 +89,7 @@ namespace UPP
 			RedirectCounts.Text = redirectRows.Count == 0 ? "" : off > 0 ? $"{redirectRows.Count:N0} 件(オフ {off:N0} 件)" : $"{redirectRows.Count:N0} 件";
 			RedirectEmpty.Text = project == null
 				? ".uproject をこのウィンドウにドロップしてください。"
-				: "Config の *.ini に ActiveClassRedirects などの行はありません。";
+				: "Config の *.ini の [CoreRedirects] に行はありません。";
 			RedirectEmpty.Visibility = redirectRows.Count > 0 ? Visibility.Collapsed : Visibility.Visible;
 		}
 

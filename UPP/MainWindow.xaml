@@ -480,7 +480,7 @@
 				</DockPanel>
 			</TabItem>
 
-			<!-- リダイレクタ。Config の *.ini の ActiveClassRedirects などの行を、行頭の ; でオンとオフにする(MainWindow.Redirects.cs)。 -->
+			<!-- リダイレクタ。Config の *.ini の [CoreRedirects] の行を、行頭の ; でオンとオフにする(MainWindow.Redirects.cs)。 -->
 			<TabItem x:Name="TabRedirects" Uid="redirects">
 				<TabItem.Header>
 					<StackPanel Orientation="Horizontal">

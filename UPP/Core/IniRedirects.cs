@@ -6,7 +6,7 @@ using System.Text.RegularExpressions;
 
 namespace UPP.Core
 {
-	/// <summary>ini の Active*Redirects の1行。</summary>
+	/// <summary>ini の [CoreRedirects] の1行。</summary>
 	sealed class IniRedirect
 	{
 		public string File;
@@ -17,7 +17,7 @@ namespace UPP.Core
 		/// <summary>読んだときの行(改行なし)。書き換える前に、ファイルの行がこれと同じかを確かめる。</summary>
 		public string Line;
 		public string Section;
-		/// <summary>+ などを除いたキー(ActiveClassRedirects など)。</summary>
+		/// <summary>+ などを除いたキー(ClassRedirects など)。</summary>
 		public string Key;
 		public string Old;
 		public string New;
@@ -26,12 +26,13 @@ namespace UPP.Core
 	}
 
 	/// <summary>
-	/// プロジェクトとプラグインの Config の *.ini から、Active*Redirects の行(ActiveClassRedirects など)を探し、
+	/// プロジェクトとプラグインの Config の *.ini から、[CoreRedirects] の節の ○○Redirects の行(ClassRedirects など)を探し、
 	/// 行頭の ; の付け外しでオンとオフを切り替える。
 	/// </summary>
 	static class IniRedirects
 	{
-		static readonly Regex LinePattern = new Regex(@"^(?<indent>[ \t]*)(?<comment>;[ \t]*)?(?<key>[+\-.!]?(?<name>Active[A-Za-z]*Redirects))[ \t]*=(?<value>.*)$", RegexOptions.CultureInvariant);
+		static readonly Regex LinePattern = new Regex(@"^(?<indent>[ \t]*)(?<comment>;[ \t]*)?(?<key>[+\-.!]?(?<name>[A-Za-z]+Redirects))[ \t]*=(?<value>.*)$", RegexOptions.CultureInvariant);
+		const string CoreRedirectsSection = "CoreRedirects";
 		static readonly Regex SectionPattern = new Regex(@"^[ \t]*\[(?<name>[^\]]*)\]", RegexOptions.CultureInvariant);
 		static readonly Regex OldPattern = new Regex(@"\bOld[A-Za-z]*[ \t]*=[ \t]*""(?<value>[^""]*)""", RegexOptions.CultureInvariant);
 		static readonly Regex NewPattern = new Regex(@"\bNew[A-Za-z]*[ \t]*=[ \t]*""(?<value>[^""]*)""", RegexOptions.CultureInvariant);
@@ -88,6 +89,10 @@ namespace UPP.Core
 					if (sectionMatch.Success)
 					{
 						section = sectionMatch.Groups["name"].Value.Trim();
+						continue;
+					}
+					if (!string.Equals(section, CoreRedirectsSection, StringComparison.OrdinalIgnoreCase))
+					{
 						continue;
 					}
 					var match = LinePattern.Match(line);
