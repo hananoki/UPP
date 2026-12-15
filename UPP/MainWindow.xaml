@@ -121,7 +121,6 @@
 								<local:IconButton x:Name="GenerateButton" Icon="{StaticResource IconRefresh}" Content="VS プロジェクトを更新" ToolTip="Visual Studio プロジェクトを更新" Click="GenerateButton_Click"/>
 								<local:IconButton x:Name="CleanButton" Icon="{StaticResource IconBroom}" Content="クリーン" Click="CleanButton_Click"/>
 								<Rectangle Style="{StaticResource ToolSeparator}"/>
-								<local:IconButton x:Name="PromptButton" Icon="{StaticResource IconTerminal}" Content="コマンドプロンプト" Click="PromptButton_Click"/>
 								<!-- ツリーに出すフォルダを選ぶ。中身は開くたびにプロジェクトの直下のフォルダから作る(FolderButton_Click)。 -->
 								<local:IconButton x:Name="FolderButton" Icon="{StaticResource IconFolder}" Content="フォルダ" ShowChevron="True" ToolTip="ツリーに出すフォルダを選ぶ" Click="FolderButton_Click">
 									<local:IconButton.ContextMenu>
@@ -298,6 +297,7 @@
 									<local:IconButton x:Name="CopyButton" Icon="{StaticResource IconCopy}" Content="ログをコピー" Click="CopyButton_Click"/>
 									<local:IconButton x:Name="IssuesButton" Icon="{StaticResource IconAlert}" IconBrush="{DynamicResource WarningBrush}" Content="エラーと警告のみ" Click="IssuesButton_Click"/>
 									<Rectangle Style="{StaticResource ToolSeparator}"/>
+									<local:IconButton x:Name="PromptButton" Icon="{StaticResource IconTerminal}" Content="コマンドプロンプト" ToolTip="プロジェクトのフォルダでコマンドプロンプトを開く(bin を PATH に足す)" Click="PromptButton_Click"/>
 									<local:IconButton x:Name="SettingsButton" Icon="{StaticResource IconGear}" IconFilled="True" Content="設定" ToolTip="バッチとコマンドの登録(追加、編集、削除、並べ替え)" Click="SettingsButton_Click"/>
 								</StackPanel>
 							</ScrollViewer>

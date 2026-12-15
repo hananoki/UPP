@@ -19,7 +19,7 @@ namespace UPP
 		IEnumerable<IconButton> ProjectTools => new[]
 		{
 			OpenEditorButton, OpenSolutionButton, GenerateButton, CleanButton,
-			PromptButton, FolderButton,
+			FolderButton,
 			NewButton, ToolsButton,
 		};
 
@@ -78,24 +78,6 @@ namespace UPP
 			{
 				Toast($"Visual Studio プロジェクトを更新できません。Unreal Engineの関連付けを確認してください: {error.Message}");
 			}
-		}
-
-		void PromptButton_Click(object sender, RoutedEventArgs e)
-		{
-			var dir = ProjectDir;
-			RunAction(() =>
-			{
-				// このツールにはコンソールがないので、cmd.exe は新しいウィンドウで開く。
-				var info = new ProcessStartInfo("cmd.exe")
-				{
-					UseShellExecute = false,
-					WorkingDirectory = dir,
-				};
-				Job.AddProjectBin(info, dir);
-				using (Process.Start(info))
-				{
-				}
-			});
 		}
 
 		/* 「フォルダ」のメニュー。プロジェクトの直下のフォルダをチェック付きで並べ、チェックしたものをツリーに出す。 */

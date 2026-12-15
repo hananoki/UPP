@@ -379,7 +379,27 @@ namespace UPP
 			}
 			StopButton.IsEnabled = job != null;
 			SettingsButton.IsEnabled = project != null;
+			PromptButton.IsEnabled = project != null;
 			UpdateStatus();
+		}
+
+		/// <summary>コマンドプロンプト。プロジェクトのフォルダで、bin を PATH に足して開く。</summary>
+		void PromptButton_Click(object sender, RoutedEventArgs e)
+		{
+			var dir = ProjectDir;
+			RunAction(() =>
+			{
+				// このツールにはコンソールがないので、cmd.exe は新しいウィンドウで開く。
+				var info = new ProcessStartInfo("cmd.exe")
+				{
+					UseShellExecute = false,
+					WorkingDirectory = dir,
+				};
+				Job.AddProjectBin(info, dir);
+				using (Process.Start(info))
+				{
+				}
+			});
 		}
 
 		void RunBatch(BatchButton button)
