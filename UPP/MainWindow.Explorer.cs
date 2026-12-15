@@ -19,7 +19,7 @@ namespace UPP
 		IEnumerable<IconButton> ProjectTools => new[]
 		{
 			OpenEditorButton, OpenSolutionButton, GenerateButton, CleanButton,
-			FolderButton,
+			FolderButton, RedirectsButton,
 			NewButton, ToolsButton,
 		};
 

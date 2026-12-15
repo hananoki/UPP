@@ -74,7 +74,6 @@ namespace UPP
 			UpdateProjectTools();
 			ResetExplorer();
 			ResetLogViewer();
-			ResetRedirects();
 			AppendRows(new[] { new LogRow(Now(), $"プロジェクトを開きました: {path}", "system") });
 			RefreshProjects();
 			return true;

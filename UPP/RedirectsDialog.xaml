@@ -1,0 +1,66 @@
+<Window x:Class="UPP.RedirectsDialog"
+	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:local="clr-namespace:UPP"
+	Title="リダイレクタ"
+	Width="980" Height="480" MinWidth="520" MinHeight="260" ResizeMode="CanResizeWithGrip"
+	WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+	FontFamily="{StaticResource UiFont}" FontSize="13"
+	Background="{DynamicResource CanvasBrush}" Foreground="{DynamicResource TextBrush}"
+	UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+
+	<!--
+		Config の *.ini の [CoreRedirects] の行を、行頭の ; でオンとオフにする。エクスプローラのツールバーの「リダイレクタ」から開く。
+		ボタンとチェックボックスのイベントは MainWindow.Redirects.cs が付ける(RedirectsButton_Click)。
+	-->
+	<DockPanel>
+		<Border DockPanel.Dock="Top" Style="{StaticResource ToolbarBorder}">
+			<DockPanel>
+				<TextBlock x:Name="RedirectCounts" DockPanel.Dock="Right" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Margin="8,0,0,0"/>
+				<StackPanel Orientation="Horizontal">
+					<local:IconButton x:Name="RedirectRefreshButton" Icon="{StaticResource IconRefresh}" Content="再読み込み" ToolTip="ini を読み直す"/>
+					<TextBlock Text="チェックを外すと行頭に ; を付けて無効にします。エディタには次の起動から効きます。" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Margin="8,0,0,0"/>
+				</StackPanel>
+			</DockPanel>
+		</Border>
+		<Border DockPanel.Dock="Bottom" Padding="12,0,12,12">
+			<DockPanel>
+				<Button x:Name="CloseButton" DockPanel.Dock="Right" Style="{StaticResource PlainButton}" Content="閉じる" IsCancel="True"/>
+				<!-- 読めなかった ini。なければ出さない。中身はツールチップ。 -->
+				<TextBlock x:Name="RedirectWarnings" Foreground="{DynamicResource WarningBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Visibility="Collapsed"/>
+			</DockPanel>
+		</Border>
+		<Grid Margin="8">
+			<ListView x:Name="RedirectList" SelectionMode="Single">
+				<ListView.View>
+					<GridView>
+						<GridViewColumn Header="有効" Width="44">
+							<GridViewColumn.CellTemplate>
+								<DataTemplate>
+									<CheckBox IsChecked="{Binding Enabled, Mode=TwoWay}" HorizontalAlignment="Center" ToolTip="外すと行頭に ; を付けて無効にする"/>
+								</DataTemplate>
+							</GridViewColumn.CellTemplate>
+						</GridViewColumn>
+						<GridViewColumn Header="旧" Width="240">
+							<GridViewColumn.CellTemplate>
+								<DataTemplate>
+									<TextBlock Text="{Binding Old}" ToolTip="{Binding Detail}" TextTrimming="CharacterEllipsis"/>
+								</DataTemplate>
+							</GridViewColumn.CellTemplate>
+						</GridViewColumn>
+						<GridViewColumn Header="新" Width="240">
+							<GridViewColumn.CellTemplate>
+								<DataTemplate>
+									<TextBlock Text="{Binding New}" ToolTip="{Binding Detail}" TextTrimming="CharacterEllipsis"/>
+								</DataTemplate>
+							</GridViewColumn.CellTemplate>
+						</GridViewColumn>
+						<GridViewColumn Header="種類" Width="150" DisplayMemberBinding="{Binding Key}"/>
+						<GridViewColumn Header="ファイル" Width="240" DisplayMemberBinding="{Binding Location}"/>
+					</GridView>
+				</ListView.View>
+			</ListView>
+			<TextBlock x:Name="RedirectEmpty" Style="{StaticResource EmptyText}"/>
+		</Grid>
+	</DockPanel>
+</Window>
